@@ -1,5 +1,7 @@
 //! CLI entrypoint for kikoe binary.
 
+mod self_update;
+
 use std::process::ExitCode;
 
 use clap::Parser;
@@ -9,7 +11,17 @@ use kikoe::{KikoeEngine, LanguageRegistry, Result};
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    if let Err(err) = run_command(cli) {
+    if let Commands::Update { yes } = cli.command {
+        if let Err(err) = self_update::run_update_cli(yes) {
+            eprintln!("Error: {err}");
+            return ExitCode::FAILURE;
+        }
+        return ExitCode::SUCCESS;
+    }
+    let update_rx = self_update::spawn_background_check();
+    let res = run_command(cli);
+    self_update::report_if_ready(update_rx);
+    if let Err(err) = res {
         eprintln!("❌ Error: {err}");
         return ExitCode::FAILURE;
     }
@@ -20,6 +32,7 @@ fn run_command(cli: Cli) -> Result<()> {
     match cli.command {
         Commands::Detect(args) => handle_detect(args),
         Commands::Inspect(args) => handle_inspect(args),
+        Commands::Update { .. } => Ok(()),
     }
 }
 

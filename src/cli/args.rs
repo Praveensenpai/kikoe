@@ -19,6 +19,12 @@ pub enum Commands {
     Detect(DetectArgs),
     /// Inspect all audio streams present in a media container.
     Inspect(InspectArgs),
+    /// Check GitHub Releases and update kikoe to the latest version.
+    Update {
+        /// Skip confirmation prompt and install immediately.
+        #[arg(short = 'y', long)]
+        yes: bool,
+    },
 }
 
 /// Arguments for the `detect` subcommand.
