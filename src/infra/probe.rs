@@ -42,6 +42,40 @@ impl MediaProbe {
         Ok(duration)
     }
 
+    fn parse_stream_entry(idx: usize, stream_obj: &Value) -> StreamInfo {
+        let codec = stream_obj
+            .get("codec_name")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown")
+            .to_string();
+        let channels = stream_obj
+            .get("channels")
+            .and_then(Value::as_u64)
+            .unwrap_or(2) as u32;
+        let sample_rate = stream_obj
+            .get("sample_rate")
+            .and_then(Value::as_str)
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(48000);
+        let tags = stream_obj.get("tags");
+        let metadata_lang = tags
+            .and_then(|t| t.get("language"))
+            .and_then(Value::as_str)
+            .map(ToString::to_string);
+        let track_title = tags
+            .and_then(|t| t.get("title"))
+            .and_then(Value::as_str)
+            .map(ToString::to_string);
+        StreamInfo {
+            index: idx,
+            codec_name: codec,
+            channels,
+            sample_rate,
+            metadata_lang,
+            track_title,
+        }
+    }
+
     /// Queries all audio streams present in the container.
     pub fn probe_audio_streams<P: AsRef<Path>>(path: P) -> Result<Vec<StreamInfo>> {
         let output = Command::new("ffprobe")
@@ -66,46 +100,13 @@ impl MediaProbe {
         }
 
         let json_val: Value = serde_json::from_slice(&output.stdout)?;
-        let mut streams = Vec::new();
-
-        if let Some(stream_arr) = json_val.get("streams").and_then(Value::as_array) {
-            for (idx, stream_obj) in stream_arr.iter().enumerate() {
-                let codec = stream_obj
-                    .get("codec_name")
-                    .and_then(Value::as_str)
-                    .unwrap_or("unknown")
-                    .to_string();
-                let channels = stream_obj
-                    .get("channels")
-                    .and_then(Value::as_u64)
-                    .unwrap_or(2) as u32;
-                let sample_rate = stream_obj
-                    .get("sample_rate")
-                    .and_then(Value::as_str)
-                    .and_then(|s| s.parse().ok())
-                    .unwrap_or(48000);
-
-                let tags = stream_obj.get("tags");
-                let metadata_lang = tags
-                    .and_then(|t| t.get("language"))
-                    .and_then(Value::as_str)
-                    .map(ToString::to_string);
-                let track_title = tags
-                    .and_then(|t| t.get("title"))
-                    .and_then(Value::as_str)
-                    .map(ToString::to_string);
-
-                streams.push(StreamInfo {
-                    index: idx,
-                    codec_name: codec,
-                    channels,
-                    sample_rate,
-                    metadata_lang,
-                    track_title,
-                });
-            }
-        }
-
-        Ok(streams)
+        let Some(stream_arr) = json_val.get("streams").and_then(Value::as_array) else {
+            return Ok(Vec::new());
+        };
+        Ok(stream_arr
+            .iter()
+            .enumerate()
+            .map(|(idx, obj)| Self::parse_stream_entry(idx, obj))
+            .collect())
     }
 }
