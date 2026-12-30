@@ -1,4 +1,4 @@
-# ⛩️ 聴こえ (kikoe)
+# 聴こえ (kikoe)
 
 > **Ultra-fast temporal multi-slice spoken language identification (LID) in pure Rust.**
 
@@ -8,7 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black)](https://github.com/Praveensenpai/kikoe)
 [![License](https://img.shields.io/badge/License-MIT-a6e3a1?style=for-the-badge)](LICENSE)
 
-[⚡ Quick Install](#-quick-start) • [🎯 Why kikoe?](#-why-kikoe-the-purpose) • [✨ Key Features](#-key-features) • [🔄 Architecture](#-architecture--sampling-workflow) • [💻 CLI Usage](#-cli-usage--workflows) • [📜 License](#-license)
+[Quick Install](#-quick-start) • [Why kikoe?](#-why-kikoe-the-purpose) • [Key Features](#-key-features) • [Architecture](#-architecture--sampling-workflow) • [CLI Usage](#-cli-usage--workflows) • [License](#-license)
 
 > [!TIP]
 > **Zero Tag Reliance · 100% Raw Acoustic Waveform Classification**  
@@ -18,7 +18,7 @@
 
 ---
 
-## 🎯 Why kikoe? (The Purpose)
+## Why kikoe? (The Purpose)
 
 ### 1. The Untrusted Metadata Dilemma
 Multi-audio releases across tracker platforms (e.g., 1TamilMV, DUST, scene encoders) regularly bundle 4 to 8 audio streams in diverse regional languages (Tamil, Telugu, Hindi, Malayalam, Kannada, English, Japanese). However, container metadata tags are notoriously broken:
@@ -43,7 +43,7 @@ Automated media pipelines and dub-stripping utilities cannot blindly rely on met
 
 ---
 
-## 🔄 Architecture & Sampling Workflow
+## Architecture & Sampling Workflow
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
@@ -81,20 +81,20 @@ Automated media pipelines and dub-stripping utilities cannot blindly rely on met
 
 ---
 
-## ✨ Key Features
+## Key Features
 
-- **⚡ Sub-Second Acoustic Inference**: Driven by ONNX Runtime (`ort`) on 16kHz raw PCM buffers—no slow Python runtimes or heavy ML frameworks required.
-- **🎯 107 Spoken Languages Supported**: Out-of-the-box acoustic identification across world languages including English, Japanese, Tamil, Telugu, Hindi, Malayalam, Kannada, Korean, Chinese, Spanish, German, French, and more.
-- **🛡️ Battle-Tested Heuristic Sampling**: Samples 6 strategically distributed clips (avoiding intros and outros) with tiered confidence weighting to eliminate background music, explosions, and soundtrack bias.
-- **🔎 Instant Container Inspection**: Non-destructively lists audio tracks, codec details, channel layouts (2.0 stereo / 5.1 surround), and language metadata via `kikoe inspect`.
-- **📦 Clean Integration Ready**: Built as both a standalone CLI binary and an embeddable Rust library (`KikoeEngine`) for tools like [`dubstrip`](https://github.com/Praveensenpai/dubstrip) and [`jpsan`](https://github.com/Praveensenpai/jpsan).
-- **📊 Machine-Readable Output**: Full `--json` support for seamless piping into shell scripts, daemons, and media server automation pipelines.
+- **Sub-Second Acoustic Inference**: Driven by ONNX Runtime (`ort`) on 16kHz raw PCM buffers—no slow Python runtimes or heavy ML frameworks required.
+- **107 Spoken Languages Supported**: Out-of-the-box acoustic identification across world languages including English, Japanese, Tamil, Telugu, Hindi, Malayalam, Kannada, Korean, Chinese, Spanish, German, French, and more.
+- **Battle-Tested Heuristic Sampling**: Samples 6 strategically distributed clips (avoiding intros and outros) with tiered confidence weighting to eliminate background music, explosions, and soundtrack bias.
+- **Instant Container Inspection**: Non-destructively lists audio tracks, codec details, channel layouts (2.0 stereo / 5.1 surround), and language metadata via `kikoe inspect`.
+- **Clean Integration Ready**: Built as both a standalone CLI binary and an embeddable Rust library (`KikoeEngine`) for tools like [`dubstrip`](https://github.com/Praveensenpai/dubstrip) and [`jpsan`](https://github.com/Praveensenpai/jpsan).
+- **Machine-Readable Output**: Full `--json` support for seamless piping into shell scripts, daemons, and media server automation pipelines.
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
-### 🪄 One-Liner Magic (Recommended)
+### One-Liner Magic (Recommended)
 
 Paste this into your terminal to install `kikoe` automatically:
 
@@ -104,7 +104,7 @@ curl -fsSL https://raw.githubusercontent.com/Praveensenpai/kikoe/main/install.sh
 
 <br>
 
-### 🛠️ Building From Source
+### Building From Source
 
 ```bash
 git clone https://github.com/Praveensenpai/kikoe.git
@@ -115,7 +115,7 @@ install -Dm 755 target/release/kikoe ~/.local/bin/kikoe
 
 ---
 
-## 💻 CLI Usage & Workflows
+## CLI Usage & Workflows
 
 ### 1. Unified Multi-Track Analysis (All Streams)
 
@@ -207,7 +207,7 @@ kikoe detect "movie.mkv" --track 0 --json
 
 ---
 
-## 🦀 Rust Crate Integration
+## Rust Crate Integration
 
 `kikoe` can be included as a Rust library dependency:
 
@@ -230,7 +230,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 ---
 
-## 📜 License
+## License
 
 Licensed under the [MIT License](LICENSE).  
-Crafted with 🦀 by Praveen Senpai ([@Praveensenpai](https://github.com/Praveensenpai)).
+Crafted with by Praveen Senpai ([@Praveensenpai](https://github.com/Praveensenpai)).
