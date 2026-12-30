@@ -1,6 +1,14 @@
 //! CLI entrypoint for kikoe binary.
 
-mod self_update;
+const UPDATE: koushin::UpdateConfig = koushin::UpdateConfig::new(
+    "Praveensenpai/kikoe",
+    "kikoe",
+    env!("CARGO_PKG_VERSION"),
+    "KIKOE_NO_UPDATE_CHECK",
+)
+.with_preferred_asset(koushin::PreferredAsset::linux_x86_64(
+    "kikoe-x86_64-linux.tar.gz",
+));
 
 use std::process::ExitCode;
 
@@ -12,15 +20,15 @@ use kikoe::{KikoeEngine, LanguageRegistry, Result};
 fn main() -> ExitCode {
     let cli = Cli::parse();
     if let Commands::Update { yes } = cli.command {
-        if let Err(err) = self_update::run_update_cli(yes) {
+        if let Err(err) = koushin::run_update_cli(&UPDATE, yes) {
             eprintln!("Error: {err}");
             return ExitCode::FAILURE;
         }
         return ExitCode::SUCCESS;
     }
-    let update_rx = self_update::spawn_background_check();
+    let update_rx = koushin::spawn_background_check(&UPDATE);
     let res = run_command(cli);
-    self_update::report_if_ready(update_rx);
+    koushin::report_if_ready(&UPDATE, update_rx);
     if let Err(err) = res {
         eprintln!("❌ Error: {err}");
         return ExitCode::FAILURE;
